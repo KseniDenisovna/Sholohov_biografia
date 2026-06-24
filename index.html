@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Литературный квест: двери Шолохова</title>
+    <style>
+        /* ---------- ОБЩИЕ СТИЛИ (светлая тема) ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto&display=swap');
+
+        body {
+            font-family: 'Roboto', 'Georgia', serif;
+            background: #f2ede4;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: radial-gradient(ellipse at 30% 40%, #f7f2ea, #e8dfd2);
+        }
+
+        .game-container {
+            max-width: 880px;
+            width: 100%;
+            background: #fcf8f0;
+            background-image: linear-gradient(145deg, #fcf8f0, #f0e8dc);
+            border-radius: 50px 50px 30px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 3px #d6cbbc inset, 0 0 0 5px #fffcf5 inset;
+            padding: 25px 30px 30px;
+            position: relative;
+            border: 1px solid #d6cbbc;
+        }
+
+        .game-container::before {
+            content: "🔑";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 32px;
+            opacity: 0.4;
+            transform: rotate(-15deg);
+        }
+        .game-container::after {
+            content: "📚";
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            font-size: 32px;
+            opacity: 0.4;
+            transform: rotate(10deg);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px double #c4b4a0;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .title {
+            font-family: 'Playfair Display', 'Georgia', serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: #4a3728;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+            letter-spacing: 2px;
+        }
+        .title small {
+            font-size: 18px;
+            font-weight: 400;
+            color: #8a7a68;
+            margin-left: 8px;
+            font-style: italic;
+        }
+
+        .score-box {
+            background: #f0e8dc;
+            color: #4a3728;
+            padding: 6px 22px;
+            border-radius: 40px;
+            font-size: 22px;
+            font-weight: bold;
+            box-shadow: inset 0 -4px 0 #d6cbbc;
+            border: 2px solid #d6cbbc;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* ---------- БЕГУЩАЯ СТРОКА (ЦИТАТЫ) ---------- */
+        .marquee-wrap {
+            background: #f0e8dc;
+            padding: 8px 0;
+            border-radius: 40px;
+            margin: 12px 0 18px;
+            border: 2px solid #d6cbbc;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+            position: relative;
+        }
+        .marquee-wrap::before {
+            content: "❝";
+            position: absolute;
+            left: 14px;
+            top: 2px;
+            font-size: 30px;
+            color: #8a7a68;
+            z-index: 2;
+            font-family: 'Playfair Display', serif;
+            opacity: 0.6;
+        }
+        .marquee-wrap::after {
+            content: "❞";
+            position: absolute;
+            right: 14px;
+            bottom: 2px;
+            font-size: 30px;
+            color: #8a7a68;
+            z-index: 2;
+            font-family: 'Playfair Display', serif;
+            opacity: 0.6;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marqueeScroll 150s linear infinite;
+            animation-delay: 0s;
+            padding-left: 60px;
+            padding-right: 60px;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: #4a3728;
+            font-style: italic;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+        .marquee-wrap:hover .marquee-content {
+            animation-play-state: paused;
+        }
+
+        .marquee-content span {
+            margin: 0 40px;
+            color: #6b5a48;
+        }
+
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ---------- ПРОГРЕСС ---------- */
+        .progress-wrap {
+            background: #d6cbbc;
+            height: 16px;
+            border-radius: 20px;
+            margin: 10px 0 20px;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.08);
+            border: 1px solid #c4b4a0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #b7a084;
+            background: linear-gradient(90deg, #b7a084, #9a8468);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* ---------- ХОЛЛ С ДВЕРЯМИ (светлые двери) ---------- */
+        .hall {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 25px 20px;
+            margin: 20px 0 15px;
+        }
+
+        .door-card {
+            background: #f5efe6;
+            background-image: repeating-linear-gradient(90deg, 
+                #e8ddd0 0px, #e8ddd0 3px, 
+                #f5efe6 3px, #f5efe6 6px,
+                #fcf6ed 6px, #fcf6ed 9px,
+                #f5efe6 9px, #f5efe6 12px);
+            border-radius: 20px 20px 12px 12px;
+            padding: 20px 12px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 0 #d6cbbc, 0 10px 20px rgba(0,0,0,0.08);
+            border: 3px solid #c4b4a0;
+            position: relative;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .door-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 0 #c4b4a0, 0 15px 30px rgba(0,0,0,0.12);
+        }
+        .door-card:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #c4b4a0;
+        }
+        .door-card .door-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #4a3728;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+            font-family: 'Playfair Display', serif;
+        }
+        .door-card .door-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: #4a3728;
+            margin-top: 4px;
+        }
+        .door-card .door-status {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #6b5a48;
+            background: rgba(255,255,255,0.6);
+            padding: 2px 12px;
+            border-radius: 20px;
+            border: 1px solid #c4b4a0;
+        }
+        .door-card .door-emblema {
+            font-size: 40px;
+            margin-bottom: 4px;
+        }
+        .door-card .mini-handle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle at 40% 35%, #d4c4b0, #b7a084);
+            border-radius: 50%;
+            border: 2px solid #c4b4a0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .door-card .mini-lock {
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 12px;
+            background: #d6cbbc;
+            border-radius: 2px;
+            border: 1px solid #c4b4a0;
+        }
+        .door-card.completed {
+            border-color: #9aae8a;
+            box-shadow: 0 8px 0 #9aae8a, 0 0 15px rgba(154,174,138,0.3);
+        }
+        .door-card.completed .door-status {
+            background: #9aae8a;
+            color: #fff;
+        }
+
+        /* ---------- СТИЛИ ДВЕРИ (игровой экран) - без ручки и замка ---------- */
+        .door-wrapper {
+            perspective: 1200px;
+            margin-bottom: 10px;
+        }
+
+        .door {
+            background: #f5efe6;
+            background-image: repeating-linear-gradient(90deg, 
+                #e8ddd0 0px, #e8ddd0 4px, 
+                #f5efe6 4px, #f5efe6 8px,
+                #fcf6ed 8px, #fcf6ed 12px,
+                #f5efe6 12px, #f5efe6 16px);
+            border-radius: 20px 20px 12px 12px;
+            box-shadow: 
+                -10px 0 20px rgba(0,0,0,0.06),
+                10px 0 20px rgba(0,0,0,0.06),
+                0 10px 30px rgba(0,0,0,0.1),
+                inset 0 0 30px rgba(255,255,255,0.4);
+            padding: 20px 30px 25px;
+            position: relative;
+            transition: transform 0.7s ease, opacity 0.5s ease;
+            transform-origin: left center;
+            border: 6px solid #d6cbbc;
+            border-radius: 20px 20px 12px 12px;
+            min-height: 340px;
+            display: flex;
+            flex-direction: column;
+            background-blend-mode: overlay;
+        }
+
+        /* Рамка двери (косяк) */
+        .door::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            bottom: -10px;
+            left: -10px;
+            right: -10px;
+            border: 8px solid #e8ddd0;
+            border-radius: 28px 28px 18px 18px;
+            pointer-events: none;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.04);
+            z-index: 0;
+        }
+
+        /* Петли (оставляем для декора) */
+        .door::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: -6px;
+            width: 16px;
+            height: 30px;
+            background: #d6cbbc;
+            border-radius: 6px 0 0 6px;
+            box-shadow: inset -2px 0 8px rgba(0,0,0,0.05);
+            border: 2px solid #c4b4a0;
+            border-right: none;
+            z-index: 2;
+        }
+        .door .hinge-bottom {
+            position: absolute;
+            bottom: 30px;
+            left: -6px;
+            width: 16px;
+            height: 30px;
+            background: #d6cbbc;
+            border-radius: 6px 0 0 6px;
+            box-shadow: inset -2px 0 8px rgba(0,0,0,0.05);
+            border: 2px solid #c4b4a0;
+            border-right: none;
+            z-index: 2;
+        }
+
+        /* Ручка и замок — скрыты */
+        .door-handle, .door-lock {
+            display: none;
+        }
+
+        /* Анимация двери */
+        .door.closing {
+            animation: doorClose 0.9s ease forwards;
+        }
+        .door.opening {
+            animation: doorOpen 0.9s ease forwards;
+        }
+
+        @keyframes doorClose {
+            0% { transform: rotateY(0deg) scale(1); opacity: 1; }
+            100% { transform: rotateY(-95deg) scale(0.8); opacity: 0; }
+        }
+        @keyframes doorOpen {
+            0% { transform: rotateY(95deg) scale(0.8); opacity: 0; }
+            100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+        }
+
+        .door.hidden {
+            display: none;
+        }
+
+        /* ---------- ШАПКА ГЛАВЫ (внутри двери) ---------- */
+        .chapter-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+            background: rgba(255,252,245,0.6);
+            padding: 8px 16px;
+            border-radius: 30px;
+            backdrop-filter: blur(2px);
+        }
+
+        .chapter-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #d6cbbc;
+            flex-shrink: 0;
+            background: #e8ddd0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .chapter-meta {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .chapter-badge {
+            display: inline-block;
+            background: #d6cbbc;
+            color: #4a3728;
+            padding: 4px 18px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: 1px solid #c4b4a0;
+            box-shadow: inset 0 -2px 0 #b7a084;
+        }
+
+        .chapter-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #4a3728;
+            margin-top: 2px;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+        }
+
+        .question-counter {
+            font-size: 16px;
+            color: #6b5a48;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* ---------- ВОПРОСЫ ---------- */
+        .question-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 6px 0 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .question-text {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 23px;
+            font-weight: 600;
+            color: #4a3728;
+            line-height: 1.4;
+            margin-bottom: 22px;
+            padding: 0 5px;
+            font-family: 'Playfair Display', serif;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.3);
+        }
+        .question-icon {
+            font-size: 40px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: rgba(255,252,245,0.8);
+            backdrop-filter: blur(2px);
+            border: 2px solid #d6cbbc;
+            border-radius: 60px;
+            padding: 14px 24px;
+            font-size: 19px;
+            font-weight: 500;
+            color: #4a3728;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 #d6cbbc;
+            font-family: 'Roboto', 'Georgia', serif;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #c4b4a0;
+            background: rgba(255,255,255,0.9);
+            border-color: #c4b4a0;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 #c4b4a0;
+        }
+        .option-btn.correct {
+            background: #9aae8a;
+            border-color: #7a8e6a;
+            color: white;
+            box-shadow: 0 5px 0 #7a8e6a;
+            pointer-events: none;
+        }
+        .option-btn.wrong {
+            background: #d4a0a0;
+            border-color: #b08080;
+            color: white;
+            box-shadow: 0 5px 0 #b08080;
+            pointer-events: none;
+        }
+        .option-btn:disabled {
+            opacity: 0.7;
+            cursor: default;
+        }
+
+        .feedback {
+            margin: 15px 0 10px;
+            font-size: 18px;
+            padding: 12px 18px;
+            border-radius: 30px;
+            background: rgba(255,252,245,0.6);
+            backdrop-filter: blur(2px);
+            border-left: 10px solid #d6cbbc;
+            color: #4a3728;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #d6cbbc;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .next-btn {
+            background: #d6cbbc;
+            border: none;
+            color: #4a3728;
+            font-size: 22px;
+            font-weight: 600;
+            padding: 16px 30px;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 1.5px;
+            margin-top: 12px;
+            border-bottom: 5px solid #c4b4a0;
+            font-family: 'Playfair Display', serif;
+            position: relative;
+            z-index: 1;
+        }
+        .next-btn:hover:not(:disabled) {
+            background: #c4b4a0;
+            transform: scale(1.01);
+        }
+        .next-btn:disabled {
+            opacity: 0.4;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            background: #f0e8dc;
+            border: none;
+            color: #4a3728;
+            font-size: 18px;
+            padding: 12px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+            border-bottom: 4px solid #d6cbbc;
+            font-family: 'Playfair Display', serif;
+            width: 100%;
+        }
+        .back-btn:hover {
+            background: #e8ddd0;
+        }
+
+        /* ---------- ФИНИШ ---------- */
+        .finish-screen {
+            text-align: center;
+            padding: 30px 10px 15px;
+            color: #4a3728;
+        }
+        .finish-screen h2 {
+            font-size: 40px;
+            color: #4a3728;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.3);
+        }
+        .finish-screen p {
+            font-size: 22px;
+            color: #6b5a48;
+            margin: 15px 0;
+        }
+        .finish-score {
+            background: #f0e8dc;
+            color: #4a3728;
+            display: inline-block;
+            padding: 12px 40px;
+            border-radius: 60px;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 20px 0;
+            border: 3px solid #d6cbbc;
+        }
+        .restart-btn {
+            background: #b7a084;
+            border: none;
+            color: white;
+            font-size: 24px;
+            padding: 18px 48px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 20px;
+            border-bottom: 6px solid #9a8468;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+        }
+        .restart-btn:hover {
+            background: #c4b4a0;
+            transform: scale(1.02);
+        }
+
+        .footnote {
+            margin-top: 25px;
+            text-align: right;
+            font-size: 15px;
+            color: #8a7a68;
+            border-top: 2px dashed #d6cbbc;
+            padding-top: 15px;
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* ---------- АДАПТИВ ---------- */
+        @media (max-width: 600px) {
+            .game-container { padding: 16px; }
+            .title { font-size: 24px; }
+            .chapter-title { font-size: 22px; }
+            .question-text { font-size: 20px; flex-wrap: wrap; }
+            .option-btn { font-size: 17px; padding: 12px 18px; }
+            .marquee-content { font-size: 16px; animation-duration: 100s; }
+            .chapter-image { width: 60px; height: 60px; }
+            .door { padding: 16px; }
+            .hall { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px; }
+            .door-card { min-height: 130px; padding: 14px 8px; }
+            .door-card .door-number { font-size: 22px; }
+            .door-card .door-title { font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="app">
+    <!-- Шапка -->
+    <div class="header">
+        <div class="title">🚪 Квест <small>Шолохов</small></div>
+        <div class="score-box" id="scoreDisplay">0</div>
+    </div>
+
+    <!-- Бегущая строка -->
+    <div class="marquee-wrap">
+        <div class="marquee-content" id="marqueeText"></div>
+    </div>
+
+    <!-- Прогресс -->
+    <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+    </div>
+
+    <!-- ХОЛЛ С ДВЕРЯМИ (стартовый экран) -->
+    <div id="hallScreen">
+        <div class="hall" id="hallContainer"></div>
+    </div>
+
+    <!-- ИГРОВОЙ ЭКРАН (одна дверь с вопросами) -->
+    <div id="gameScreen" style="display: none;">
+        <div class="door-wrapper">
+            <div class="door" id="doorElement">
+                <div class="hinge-bottom"></div>
+                <!-- Ручка и замок удалены -->
+
+                <div class="chapter-header">
+                    <img id="chapterImage" class="chapter-image" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Mikhail_Sholokhov_1960.jpg/500px-Mikhail_Sholokhov_1960.jpg" alt="Фото Шолохова" loading="lazy">
+                    <div class="chapter-meta">
+                        <div class="chapter-badge" id="chapterBadge">Глава 1</div>
+                        <div class="chapter-title" id="chapterTitle">Название</div>
+                        <div class="question-counter" id="questionCounter">Вопрос 1 из 3</div>
+                    </div>
+                </div>
+                <div class="question-area">
+                    <div class="question-text" id="questionText">
+                        <span class="question-icon" id="questionIcon">📜</span>
+                        <span id="questionTextOnly">Загрузка...</span>
+                    </div>
+                    <div class="options-grid" id="optionsContainer"></div>
+                    <div class="feedback" id="feedbackMessage">👆 Выберите вариант ответа</div>
+                    <button class="next-btn" id="nextBtn" disabled>Далее →</button>
+                    <button class="back-btn" id="backBtn">🚪 Вернуться к дверям</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Финиш (все главы пройдены) -->
+    <div id="finishScreen" style="display: none;" class="finish-screen">
+        <h2>🏆 Квест завершён!</h2>
+        <p>Вы открыли все двери и прошли все главы.</p>
+        <div class="finish-score" id="finalScore">0</div>
+        <p style="font-size: 20px;" id="finalMessage">Отлично!</p>
+        <button class="restart-btn" id="restartBtn">🔄 Пройти заново</button>
+    </div>
+
+    <div class="footnote">Михаил Шолохов · 1905–1984 · Донской край</div>
+</div>
+
+<script>
+    (function() {
+        // ---------- ЦИТАТЫ ----------
+        const quotes = [
+            "«А жизнь, она не простая, она хитрая.» — «Тихий Дон»",
+            "«Не умеешь — учись, не хочешь — заставь.» — «Поднятая целина»",
+            "«Главное, дети, главное — не падать духом.» — «Судьба человека»",
+            "«Русский человек и в окопе поэт.» — «Они сражались за Родину»",
+            "«Степь под ним вздыхала, как живая.» — «Тихий Дон»",
+            "«Земля — она как баба: её надо любить, тогда она родит.» — «Поднятая целина»",
+            "«Война — это не только пули, но и душа.» — «Судьба человека»"
+        ];
+
+        const marqueeEl = document.getElementById('marqueeText');
+        let marqueeHTML = '';
+        for (let i = 0; i < 3; i++) {
+            quotes.forEach(q => {
+                marqueeHTML += `<span>❝ ${q} ❞</span>`;
+            });
+        }
+        marqueeEl.innerHTML = marqueeHTML;
+
+        // ---------- ДАННЫЕ КВЕСТА (7 глав, 3 вопроса) ----------
+        const chapters = [
+            {
+                title: 'Детство и юность',
+                emblema: '👶',
+                questions: [
+                    {
+                        question: 'В каком году родился Михаил Шолохов?',
+                        icon: '📅',
+                        options: ['1903', '1905', '1907', '1910'],
+                        correct: 1,
+                        info: 'Михаил Александрович Шолохов родился 24 мая 1905 года на хуторе Кружилинском.'
+                    },
+                    {
+                        question: 'Как звали мать Шолохова?',
+                        icon: '👩',
+                        options: ['Анастасия Даниловна', 'Мария Васильевна', 'Екатерина Сергеевна', 'Ольга Ивановна'],
+                        correct: 0,
+                        info: 'Мать писателя — Анастасия Даниловна Черникова, казачка.'
+                    },
+                    {
+                        question: 'В каком возрасте Шолохов начал писать первые рассказы?',
+                        icon: '✍️',
+                        options: ['12 лет', '15 лет', '17 лет', '19 лет'],
+                        correct: 2,
+                        info: 'Первые опыты — в 17 лет (1922 год).'
+                    }
+                ]
+            },
+            {
+                title: 'Гражданская война и начало пути',
+                emblema: '⚔️',
+                questions: [
+                    {
+                        question: 'В каком отряде Шолохов участвовал в 1922 году?',
+                        icon: '🪖',
+                        options: ['Продотряд', 'Красная армия', 'Партизанский отряд', 'Махновская армия'],
+                        correct: 0,
+                        info: 'Служил в продотряде, был в плену у махновцев.'
+                    },
+                    {
+                        question: 'Где Шолохов работал после Гражданской войны?',
+                        icon: '📊',
+                        options: ['Учителем', 'Журналистом', 'Статистиком', 'Бухгалтером'],
+                        correct: 2,
+                        info: 'Работал статистиком в станице Вёшенской.'
+                    },
+                    {
+                        question: 'Первое крупное произведение (1925)?',
+                        icon: '📖',
+                        options: ['«Донские рассказы»', '«Смертный враг»', '«Червоточина»', '«Нахаленок»'],
+                        correct: 0,
+                        info: 'Сборник «Донские рассказы» принёс известность.'
+                    }
+                ]
+            },
+            {
+                title: '«Тихий Дон»',
+                emblema: '🌊',
+                questions: [
+                    {
+                        question: 'Год выхода первого тома «Тихого Дона»?',
+                        icon: '📆',
+                        options: ['1926', '1928', '1930', '1932'],
+                        correct: 1,
+                        info: 'Первый том опубликован в 1928 году.'
+                    },
+                    {
+                        question: 'Сколько лет писался роман?',
+                        icon: '⏳',
+                        options: ['10 лет', '12 лет', '14 лет', '16 лет'],
+                        correct: 2,
+                        info: 'Работа длилась около 14 лет (1925–1940).'
+                    },
+                    {
+                        question: 'Главный герой «Тихого Дона»?',
+                        icon: '🤠',
+                        options: ['Григорий Мелехов', 'Аксинья Астахова', 'Пётр Мелехов', 'Илья Бунчук'],
+                        correct: 0,
+                        info: 'Центральный персонаж — Григорий Мелехов.'
+                    }
+                ]
+            },
+            {
+                title: 'Коллективизация и «Поднятая целина»',
+                emblema: '🌾',
+                questions: [
+                    {
+                        question: 'Год начала работы над «Поднятой целиной»?',
+                        icon: '📅',
+                        options: ['1930', '1932', '1934', '1936'],
+                        correct: 1,
+                        info: 'Первый том написан в 1932 году.'
+                    },
+                    {
+                        question: 'Хутор в «Поднятой целине»?',
+                        icon: '🏡',
+                        options: ['Гремячий Лог', 'Кружилин', 'Вёшенская', 'Базки'],
+                        correct: 0,
+                        info: 'Действие происходит на хуторе Гремячий Лог.'
+                    },
+                    {
+                        question: 'Центральная тема романа?',
+                        icon: '🚜',
+                        options: ['Коллективизация', 'Гражданская война', 'Великая Отечественная', 'Судьба казачества'],
+                        correct: 0,
+                        info: 'Роман посвящён коллективизации и раскулачиванию.'
+                    }
+                ]
+            },
+            {
+                title: 'В годы Великой Отечественной',
+                emblema: '🎖️',
+                questions: [
+                    {
+                        question: 'В каком году Шолохов получил орден Ленина?',
+                        icon: '🏅',
+                        options: ['1939', '1941', '1945', '1950'],
+                        correct: 0,
+                        info: 'В 1939 году награждён орденом Ленина.'
+                    },
+                    {
+                        question: 'Произведение о солдатах, написанное в войну?',
+                        icon: '📜',
+                        options: ['«Они сражались за Родину»', '«Судьба человека»', '«Наука ненависти»', '«Донские рассказы»'],
+                        correct: 2,
+                        info: 'Повесть «Наука ненависти» (1942).'
+                    },
+                    {
+                        question: 'Где Шолохов был военным корреспондентом?',
+                        icon: '📰',
+                        options: ['В «Красной звезде»', 'В «Правде»', 'В «Известиях»', 'В «Комсомольской правде»'],
+                        correct: 0,
+                        info: 'Корреспондент газеты «Красная звезда».'
+                    }
+                ]
+            },
+            {
+                title: 'Признание и Нобелевская премия',
+                emblema: '🌟',
+                questions: [
+                    {
+                        question: 'Год получения Ленинской премии?',
+                        icon: '🏆',
+                        options: ['1960', '1965', '1970', '1975'],
+                        correct: 0,
+                        info: 'Ленинская премия в 1960 году за «Поднятую целину».'
+                    },
+                    {
+                        question: 'За какой роман дали Нобелевскую премию?',
+                        icon: '📚',
+                        options: ['«Тихий Дон»', '«Поднятая целина»', '«Судьба человека»', '«Они сражались за Родину»'],
+                        correct: 0,
+                        info: 'Нобелевская премия присуждена за «Тихий Дон».'
+                    },
+                    {
+                        question: 'В каком году получил Нобелевскую премию?',
+                        icon: '🎯',
+                        options: ['1965', '1967', '1969', '1971'],
+                        correct: 0,
+                        info: 'Нобелевская премия 1965 года.'
+                    }
+                ]
+            },
+            {
+                title: 'Последние годы и память',
+                emblema: '🕊️',
+                questions: [
+                    {
+                        question: 'Роман «Они сражались за Родину» был завершён?',
+                        icon: '📕',
+                        options: ['Остался незавершённым', '1969', '1973', '1980'],
+                        correct: 0,
+                        info: 'Роман остался незавершённым, опубликованы главы.'
+                    },
+                    {
+                        question: 'Музей-заповедник Шолохова находится?',
+                        icon: '🏛️',
+                        options: ['В станице Вёшенской', 'В Ростове-на-Дону', 'В Москве', 'На хуторе Кружилинском'],
+                        correct: 0,
+                        info: 'Музей-заповедник в станице Вёшенской.'
+                    },
+                    {
+                        question: 'Год смерти Шолохова?',
+                        icon: '⏰',
+                        options: ['1982', '1984', '1986', '1988'],
+                        correct: 1,
+                        info: 'Скончался 21 февраля 1984 года.'
+                    }
+                ]
+            }
+        ];
+
+        // ---------- СОСТОЯНИЕ ----------
+        let currentChapterIndex = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let gameFinished = false;
+        let isTransitioning = false;
+
+        let completedChapters = new Array(chapters.length).fill(false);
+
+        const totalQuestions = chapters.reduce((acc, ch) => acc + ch.questions.length, 0);
+
+        // DOM
+        const hallScreen = document.getElementById('hallScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const finishScreen = document.getElementById('finishScreen');
+        const hallContainer = document.getElementById('hallContainer');
+        const doorElement = document.getElementById('doorElement');
+        const chapterBadge = document.getElementById('chapterBadge');
+        const chapterTitle = document.getElementById('chapterTitle');
+        const questionCounter = document.getElementById('questionCounter');
+        const questionTextOnly = document.getElementById('questionTextOnly');
+        const questionIcon = document.getElementById('questionIcon');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const nextBtn = document.getElementById('nextBtn');
+        const backBtn = document.getElementById('backBtn');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const finalScore = document.getElementById('finalScore');
+        const finalMessage = document.getElementById('finalMessage');
+        const restartBtn = document.getElementById('restartBtn');
+        const chapterImage = document.getElementById('chapterImage');
+
+        // ---------- ФУНКЦИИ ----------
+        function getCurrentQuestion() {
+            return chapters[currentChapterIndex].questions[currentQuestionIndex];
+        }
+
+        function renderHall() {
+            hallContainer.innerHTML = '';
+            chapters.forEach((ch, idx) => {
+                const card = document.createElement('div');
+                card.className = 'door-card' + (completedChapters[idx] ? ' completed' : '');
+                card.dataset.index = idx;
+                card.innerHTML = `
+                    <div class="door-emblema">${ch.emblema}</div>
+                    <div class="door-number">${idx + 1}</div>
+                    <div class="door-title">${ch.title}</div>
+                    <div class="door-status">${completedChapters[idx] ? '✅ Пройдена' : '🔒 Закрыта'}</div>
+                    <div class="mini-handle"></div>
+                    <div class="mini-lock"></div>
+                `;
+                card.addEventListener('click', () => openChapter(idx));
+                hallContainer.appendChild(card);
+            });
+            if (completedChapters.every(v => v === true) && completedChapters.length > 0) {
+                finishGame();
+            }
+            updateScore();
+            updateProgress();
+        }
+
+        function openChapter(index) {
+            if (isTransitioning) return;
+            currentChapterIndex = index;
+            currentQuestionIndex = 0;
+            hallScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            finishScreen.style.display = 'none';
+            renderCurrentQuestion(true);
+        }
+
+        function renderCurrentQuestion(animate = false) {
+            const chapter = chapters[currentChapterIndex];
+            const question = getCurrentQuestion();
+
+            chapterBadge.textContent = `Глава ${currentChapterIndex + 1}`;
+            chapterTitle.textContent = chapter.title;
+            questionCounter.textContent = `Вопрос ${currentQuestionIndex + 1} из ${chapter.questions.length}`;
+
+            questionTextOnly.textContent = question.question;
+            questionIcon.textContent = question.icon || '📜';
+
+            optionsContainer.innerHTML = '';
+            question.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.dataset.index = i;
+                btn.addEventListener('click', () => handleOptionClick(i, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            answered = false;
+            feedbackMessage.innerHTML = '👆 Выберите вариант ответа';
+            feedbackMessage.style.borderLeftColor = '#d6cbbc';
+            nextBtn.disabled = true;
+            nextBtn.textContent = 'Далее →';
+
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('correct', 'wrong');
+                b.disabled = false;
+            });
+
+            if (animate) {
+                doorElement.classList.remove('closing', 'opening', 'hidden');
+                doorElement.style.animation = 'none';
+                void doorElement.offsetHeight;
+                doorElement.classList.add('opening');
+                setTimeout(() => {
+                    doorElement.classList.remove('opening');
+                    doorElement.style.animation = '';
+                }, 900);
+            } else {
+                doorElement.classList.remove('closing', 'opening', 'hidden');
+                doorElement.style.animation = '';
+            }
+
+            updateProgress();
+            updateScore();
+        }
+
+        function handleOptionClick(selectedIndex, btnElement) {
+            if (answered || isTransitioning) return;
+            const question = getCurrentQuestion();
+            const isCorrect = (selectedIndex === question.correct);
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            allBtns.forEach(b => b.disabled = true);
+
+            allBtns.forEach((b, idx) => {
+                if (idx === question.correct) b.classList.add('correct');
+                else if (idx === selectedIndex && !isCorrect) b.classList.add('wrong');
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackMessage.innerHTML = '✅ Верно! ' + question.info;
+                feedbackMessage.style.borderLeftColor = '#9aae8a';
+            } else {
+                feedbackMessage.innerHTML = '❌ Неверно. ' + question.info;
+                feedbackMessage.style.borderLeftColor = '#d4a0a0';
+            }
+
+            answered = true;
+            nextBtn.disabled = false;
+            updateScore();
+
+            const chapter = chapters[currentChapterIndex];
+            if (currentQuestionIndex === chapter.questions.length - 1) {
+                nextBtn.textContent = '🚪 Открыть дверь →';
+            } else {
+                nextBtn.textContent = 'Далее →';
+            }
+        }
+
+        function nextStep() {
+            if (!answered || isTransitioning) return;
+
+            const chapter = chapters[currentChapterIndex];
+            if (currentQuestionIndex < chapter.questions.length - 1) {
+                currentQuestionIndex++;
+                renderCurrentQuestion(false);
+            } else {
+                isTransitioning = true;
+                nextBtn.disabled = true;
+
+                doorElement.classList.remove('opening');
+                doorElement.classList.add('closing');
+
+                setTimeout(() => {
+                    completedChapters[currentChapterIndex] = true;
+                    goToHall();
+                    isTransitioning = false;
+                }, 900);
+            }
+        }
+
+        function goToHall() {
+            gameScreen.style.display = 'none';
+            hallScreen.style.display = 'block';
+            finishScreen.style.display = 'none';
+            renderHall();
+            doorElement.classList.remove('closing', 'opening');
+            doorElement.style.animation = '';
+        }
+
+        function finishGame() {
+            gameFinished = true;
+            hallScreen.style.display = 'none';
+            gameScreen.style.display = 'none';
+            finishScreen.style.display = 'block';
+            finalScore.textContent = score + ' / ' + totalQuestions;
+
+            const ratio = score / totalQuestions;
+            let msg = '';
+            if (ratio === 1) msg = '🌟 Гениально! Вы знаете Шолохова как никто!';
+            else if (ratio >= 0.8) msg = '📚 Отличный результат! Вы настоящий знаток!';
+            else if (ratio >= 0.5) msg = '📖 Неплохо! Стоит перечитать биографию.';
+            else msg = '📝 Попробуйте ещё раз, чтобы узнать больше о Шолохове.';
+            finalMessage.textContent = msg;
+
+            progressBar.style.width = '100%';
+            updateScore();
+        }
+
+        function updateProgress() {
+            const answeredQuestions = chapters.reduce((acc, ch, idx) => {
+                if (completedChapters[idx]) return acc + ch.questions.length;
+                if (idx === currentChapterIndex) {
+                    return acc + currentQuestionIndex + (answered ? 1 : 0);
+                }
+                return acc;
+            }, 0);
+            const percent = totalQuestions > 0 ? (answeredQuestions / totalQuestions) * 100 : 0;
+            progressBar.style.width = Math.min(percent, 100) + '%';
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = score;
+        }
+
+        function restartGame() {
+            currentChapterIndex = 0;
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            gameFinished = false;
+            isTransitioning = false;
+            completedChapters = new Array(chapters.length).fill(false);
+
+            hallScreen.style.display = 'block';
+            gameScreen.style.display = 'none';
+            finishScreen.style.display = 'none';
+            doorElement.classList.remove('closing', 'opening');
+            doorElement.style.animation = '';
+            renderHall();
+            updateScore();
+            progressBar.style.width = '0%';
+        }
+
+        // ---------- СОБЫТИЯ ----------
+        nextBtn.addEventListener('click', nextStep);
+        backBtn.addEventListener('click', goToHall);
+        restartBtn.addEventListener('click', restartGame);
+
+        // ---------- СТАРТ ----------
+        renderHall();
+        hallScreen.style.display = 'block';
+        gameScreen.style.display = 'none';
+        finishScreen.style.display = 'none';
+
+    })();
+</script>
+</body>
+</html>
